@@ -10,8 +10,14 @@ import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 import com.craftycode.planwise.data.Plan
 import com.craftycode.planwise.data.PlanDatabase
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
@@ -29,11 +35,10 @@ import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var goalInput: EditText
-    private lateinit var deadlineInput: EditText
-    private lateinit var hoursInput: EditText
-    private lateinit var topicsInput: EditText
-    private lateinit var roleInput: AutoCompleteTextView
+    private lateinit var goalInput: TextInputEditText
+    private lateinit var deadlineInput: TextInputEditText
+    private lateinit var hoursInput: TextInputEditText
+    private lateinit var topicsInput: TextInputEditText
     private lateinit var generateButton: Button
     private lateinit var resultText: TextView
     private lateinit var reviewButton: Button
@@ -41,20 +46,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var savePlanButton: Button
     private lateinit var limitWarningText: TextView
 
-    // Dynamic labels and new plan type spinner
+    private lateinit var roleToggleGroup: MaterialButtonToggleGroup
+    private lateinit var btnGeneral: MaterialButton
+    private lateinit var btnStudent: MaterialButton
+    private lateinit var btnProfessional: MaterialButton
+
     private lateinit var goalLabel: TextView
+    private lateinit var goalInputLayout: TextInputLayout
     private lateinit var topicsLabel: TextView
+    private lateinit var topicsInputLayout: TextInputLayout
+    private lateinit var topicsSection: android.view.View
+
+    private lateinit var planTypeToggleGroup: MaterialButtonToggleGroup
+    private lateinit var btnTypeA: MaterialButton
+    private lateinit var btnTypeB: MaterialButton
+    private lateinit var btnTypeC: MaterialButton
     private lateinit var planTypeLabel: TextView
-    private lateinit var planTypeInput: AutoCompleteTextView
+    private lateinit var planTypeSection: android.view.View
 
     private val BACKEND_URL = "https://planwise-backend-vcg7.onrender.com"
     private var currentPlanText: String = ""
     private var currentGoal: String = ""
     private var currentDeadline: Int = 0
     private var currentHours: Int = 0
-    private var currentRole: String = ""
+    private var currentRole: String = "student"
     private var currentTopics: String = ""
-    private var currentPlanType: String = ""
+    private var currentPlanType: String = "Read & Practice (Both)"
 
     private lateinit var sharedPrefs: SharedPreferences
     private val PREFS_NAME = "PlanWisePrefs"
@@ -69,34 +86,56 @@ class MainActivity : AppCompatActivity() {
 
         sharedPrefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+        // Inputs
         goalInput = findViewById(R.id.goal_input)
         deadlineInput = findViewById(R.id.deadline_input)
         hoursInput = findViewById(R.id.hours_input)
         topicsInput = findViewById(R.id.topics_input)
-        roleInput = findViewById(R.id.role_spinner)
+
+        // Labels / layouts
+        goalLabel = findViewById(R.id.goal_label)
+        goalInputLayout = findViewById(R.id.goal_input_layout)
+        topicsLabel = findViewById(R.id.topics_label)
+        topicsInputLayout = findViewById(R.id.topics_input_layout)
+        topicsSection = findViewById(R.id.topics_section)
+
+        // Buttons / result
         generateButton = findViewById(R.id.generate_button)
         resultText = findViewById(R.id.result_text)
         reviewButton = findViewById(R.id.review_button)
         loadingText = findViewById(R.id.loading_text)
         savePlanButton = findViewById(R.id.save_plan_button)
         limitWarningText = findViewById(R.id.limit_warning_text)
-        
-        goalLabel = findViewById(R.id.goal_label)
-        topicsLabel = findViewById(R.id.topics_label)
+
+        // Role toggle
+        roleToggleGroup = findViewById(R.id.role_toggle_group)
+        btnGeneral = findViewById(R.id.btn_general)
+        btnStudent = findViewById(R.id.btn_student)
+        btnProfessional = findViewById(R.id.btn_professional)
+
+        // Plan type toggle
+        planTypeToggleGroup = findViewById(R.id.plan_type_toggle_group)
+        btnTypeA = findViewById(R.id.btn_type_a)
+        btnTypeB = findViewById(R.id.btn_type_b)
+        btnTypeC = findViewById(R.id.btn_type_c)
         planTypeLabel = findViewById(R.id.plan_type_label)
-        planTypeInput = findViewById(R.id.plan_type_spinner)
+        planTypeSection = findViewById(R.id.plan_type_section)
 
-        val roles = arrayOf("Student", "Professional")
-        val roleAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, roles)
-        roleInput.setAdapter(roleAdapter)
-        roleInput.setText("Student", false)
+        // Default: Student
+        updateFormForRole("student")
 
-        // Initialize the form for the default role (Student)
-        updateFormForRole("Student")
+        roleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                when (checkedId) {
+                    R.id.btn_general -> updateFormForRole("general")
+                    R.id.btn_professional -> updateFormForRole("professional")
+                    else -> updateFormForRole("student")
+                }
+            }
+        }
 
-        // Change form fields when role changes
-        roleInput.setOnItemClickListener { parent, view, position, id ->
-            updateFormForRole(parent.getItemAtPosition(position).toString())
+        planTypeToggleGroup.addOnButtonCheckedListener { _, _, _ ->
+            // Nothing needed here — currentPlanType is read at generate time via helper
         }
 
         generateButton.setOnClickListener { generatePlan() }
@@ -107,40 +146,78 @@ class MainActivity : AppCompatActivity() {
         updateLimitStatus()
     }
 
-        private fun updateFormForRole(selectedRole: String) {
-        // Find the parent TextInputLayouts
-        val goalLayout = goalInput.parent.parent as com.google.android.material.textfield.TextInputLayout
-        val topicsLayout = topicsInput.parent.parent as com.google.android.material.textfield.TextInputLayout
+    private fun updateFormForRole(role: String) {
+        currentRole = role
+        TransitionManager.beginDelayedTransition(
+            findViewById<android.view.View>(android.R.id.content),
+            AutoTransition().setDuration(180)
+        )
 
-        if (selectedRole == "Student") {
-            goalLabel.text = "🎯 What's your goal?"
-            goalLayout.hint = "e.g., Crack JEE Mains, Finish Physics syllabus"
-            
-            topicsLabel.text = "📚 What topics do you want to cover?"
-            topicsLayout.hint = "e.g., Mechanics, Organic Chemistry"
-            
-            planTypeLabel.text = "📖 What type of study do you need?"
-            val studentTypes = arrayOf("Read & Practice (Both)", "Only Reading (Theory)", "Only Practice (Questions)")
-            val typeAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, studentTypes)
-            planTypeInput.setAdapter(typeAdapter)
-            planTypeInput.setText("Read & Practice (Both)", false)
-            
-        } else {
-            goalLabel.text = "🎯 What's your main objective?"
-            goalLayout.hint = "e.g., Launch campaign, Finish MVP"
-            
-            topicsLabel.text = "📋 What are your key tasks?"
-            topicsLayout.hint = "e.g., Code login, Client meeting"
-            
-            planTypeLabel.text = "🛠️ What type of work session?"
-            val proTypes = arrayOf("Mix of Deep Work & Admin", "Deep Work Only (No meetings)", "Admin/Light Tasks Only")
-            val typeAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, proTypes)
-            planTypeInput.setAdapter(typeAdapter)
-            planTypeInput.setText("Mix of Deep Work & Admin", false)
+        when (role) {
+            "student" -> {
+                goalLabel.text = "🎯 What's your goal?"
+                goalInputLayout.hint = "e.g., Crack JEE Mains, Finish Physics syllabus"
+                goalInput.inputType = android.text.InputType.TYPE_CLASS_TEXT
+                goalInput.maxLines = 1
+
+                topicsSection.visibility = android.view.View.VISIBLE
+                topicsLabel.text = "📚 What topics do you want to cover?"
+                topicsInputLayout.hint = "e.g., Mechanics, Organic Chemistry"
+
+                planTypeSection.visibility = android.view.View.VISIBLE
+                planTypeLabel.text = "📖 Study focus"
+                btnTypeA.text = "Both"
+                btnTypeB.text = "Reading"
+                btnTypeC.text = "Practice"
+                planTypeToggleGroup.check(R.id.btn_type_a)
+            }
+            "professional" -> {
+                goalLabel.text = "🎯 What's your main objective?"
+                goalInputLayout.hint = "e.g., Launch campaign, Finish MVP"
+                goalInput.inputType = android.text.InputType.TYPE_CLASS_TEXT
+                goalInput.maxLines = 1
+
+                topicsSection.visibility = android.view.View.VISIBLE
+                topicsLabel.text = "📋 What are your key tasks?"
+                topicsInputLayout.hint = "e.g., Code login, Client meeting"
+
+                planTypeSection.visibility = android.view.View.VISIBLE
+                planTypeLabel.text = "🛠️ Work focus"
+                btnTypeA.text = "Mix"
+                btnTypeB.text = "Deep Work"
+                btnTypeC.text = "Admin"
+                planTypeToggleGroup.check(R.id.btn_type_a)
+            }
+            else -> { // general
+                goalLabel.text = "🎯 What do you want to get done?"
+                goalInputLayout.hint = "Describe everything you need to do today… e.g., 'Clean the house, buy groceries for 20 people, cook dinner, and be ready by 6 PM'"
+                goalInput.inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                        android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+                goalInput.maxLines = 8
+                goalInput.minLines = 4
+
+                topicsSection.visibility = android.view.View.GONE
+                planTypeSection.visibility = android.view.View.GONE
+            }
         }
     }
 
-    // Note: onBackPressed is NOT overridden — Android's default back behavior is used.
+    private fun planTypeForBackend(): String {
+        val checked = planTypeToggleGroup.checkedButtonId
+        return when (currentRole) {
+            "student" -> when (checked) {
+                R.id.btn_type_b -> "Only Reading"
+                R.id.btn_type_c -> "Only Practice"
+                else -> "Read & Practice (Both)"
+            }
+            "professional" -> when (checked) {
+                R.id.btn_type_b -> "Deep Work Only"
+                R.id.btn_type_c -> "Admin/Light Tasks Only"
+                else -> "Mix of Deep Work & Admin"
+            }
+            else -> "" // general — not used
+        }
+    }
 
     private fun markdownToHtml(markdown: String): String {
         val extensions = listOf(TablesExtension.create())
@@ -222,9 +299,8 @@ class MainActivity : AppCompatActivity() {
         currentGoal = goalInput.text.toString().trim()
         val deadlineStr = deadlineInput.text.toString().trim()
         val hoursStr = hoursInput.text.toString().trim()
-        currentTopics = topicsInput.text.toString().trim()
-        currentRole = roleInput.text.toString().lowercase()
-        currentPlanType = planTypeInput.text.toString()
+        currentTopics = if (currentRole == "general") "" else topicsInput.text.toString().trim()
+        currentPlanType = planTypeForBackend()
 
         if (currentGoal.isEmpty() || deadlineStr.isEmpty() || hoursStr.isEmpty()) {
             Toast.makeText(this, "Please fill in all required fields", Toast.LENGTH_SHORT).show()
@@ -247,13 +323,12 @@ class MainActivity : AppCompatActivity() {
                 var firstChunkReceived = false
 
                 streamGeneratePlanAPI(
-                    currentGoal, currentDeadline, currentHours, currentRole, currentTopics, currentPlanType,
+                    currentGoal, currentDeadline, currentHours,
+                    currentRole, currentTopics, currentPlanType,
                     onFirstChunk = {
                         if (!firstChunkReceived) {
                             firstChunkReceived = true
-                            runOnUiThread {
-                                loadingText.visibility = android.view.View.GONE
-                            }
+                            runOnUiThread { loadingText.visibility = android.view.View.GONE }
                         }
                     }
                 )
@@ -296,11 +371,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val planText = if (currentPlanText.isNotEmpty()) {
-            currentPlanText
-        } else {
-            resultText.text.toString()
-        }
+        val planText = if (currentPlanText.isNotEmpty()) currentPlanText else resultText.text.toString()
 
         if (planText.isEmpty() ||
             planText.contains("Click 'Generate Plan'") ||
@@ -415,7 +486,7 @@ class MainActivity : AppCompatActivity() {
                 put("daily_hours", dailyHours)
                 put("role", role)
                 put("topics", topics)
-                put("plan_type", planType) // Added new field
+                put("plan_type", planType)
             }
 
             connection.outputStream.use { os ->

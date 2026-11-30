@@ -56,6 +56,69 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
+        <!-- Role Segmented Control -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="I am a..."
+            android:textSize="13sp"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            android:layout_marginBottom="6dp" />
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/edit_role_toggle_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedButton="@id/edit_btn_student"
+            android:layout_marginBottom="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/edit_btn_general"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="General"
+                android:textSize="13sp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                app:cornerRadius="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/edit_btn_student"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Student"
+                android:textSize="13sp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                app:cornerRadius="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/edit_btn_professional"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Professional"
+                android:textSize="13sp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                app:cornerRadius="8dp" />
+        </com.google.android.material.button.MaterialButtonToggleGroup>
+
+        <!-- Hidden value holder — written by the toggle, read by PlanEditActivity.kt -->
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/edit_role_spinner"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:visibility="gone" />
+
         <!-- SECTION 1: Edit Plan Content -->
         <TextView
             android:layout_width="match_parent"
@@ -111,30 +174,6 @@
             android:textColor="@color/text_secondary"
             android:layout_marginBottom="12dp" />
 
-        <!-- Role Selector -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="I am a..."
-            android:textSize="14sp"
-            android:textColor="@color/text_primary"
-            android:textStyle="bold"
-            android:layout_marginBottom="4dp" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-
-            <AutoCompleteTextView
-                android:id="@+id/edit_role_spinner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="Select your role"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
-
         <!-- Goal Input -->
         <TextView
             android:layout_width="match_parent"
@@ -149,13 +188,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:hint="e.g., Complete Physics syllabus"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_goal_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="e.g., Complete Physics syllabus"
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -173,13 +212,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:hint="Number of days"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_deadline_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Number of days"
                 android:inputType="number" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -197,13 +236,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="12dp"
+            android:hint="Hours per day"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_hours_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Hours per day"
                 android:inputType="number" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -221,13 +260,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
+            android:hint="e.g., Physics, Chemistry, Mathematics"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edit_topics_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="e.g., Physics, Chemistry, Mathematics"
                 android:inputType="text" />
         </com.google.android.material.textfield.TextInputLayout>
 

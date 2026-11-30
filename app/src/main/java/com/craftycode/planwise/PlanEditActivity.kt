@@ -7,6 +7,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import com.craftycode.planwise.data.Plan
 import com.craftycode.planwise.data.PlanDatabase
+import com.google.android.material.button.MaterialButtonToggleGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -20,13 +21,18 @@ class PlanEditActivity : AppCompatActivity() {
     private lateinit var deadlineInput: EditText
     private lateinit var hoursInput: EditText
     private lateinit var topicsInput: EditText
-    private lateinit var roleInput: AutoCompleteTextView
+    private lateinit var roleInput: EditText   // hidden value holder, written by the toggle
     private lateinit var planContentInput: EditText
     private lateinit var updateButton: Button
     private lateinit var regenerateButton: Button
     private lateinit var cancelButton: Button
     private lateinit var loadingText: TextView
-    
+
+    private lateinit var roleToggleGroup: MaterialButtonToggleGroup
+    private lateinit var btnGeneral: Button
+    private lateinit var btnStudent: Button
+    private lateinit var btnProfessional: Button
+
     private var planId: Long = -1
     private var existingPlan: Plan? = null
     private val BACKEND_URL = "https://planwise-backend-vcg7.onrender.com"
@@ -41,17 +47,31 @@ class PlanEditActivity : AppCompatActivity() {
         deadlineInput = findViewById(R.id.edit_deadline_input)
         hoursInput = findViewById(R.id.edit_hours_input)
         topicsInput = findViewById(R.id.edit_topics_input)
-        roleInput = findViewById(R.id.edit_role_spinner)
+        roleInput = findViewById(R.id.edit_role_spinner)     // hidden holder
         planContentInput = findViewById(R.id.edit_plan_content)
         updateButton = findViewById(R.id.edit_update_button)
         regenerateButton = findViewById(R.id.edit_regenerate_button)
         cancelButton = findViewById(R.id.edit_cancel_button)
         loadingText = findViewById(R.id.edit_loading_text)
 
-        // Setup role dropdown
-        val roles = arrayOf("Student", "Professional")
-        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, roles)
-        roleInput.setAdapter(adapter)
+        roleToggleGroup = findViewById(R.id.edit_role_toggle_group)
+        btnGeneral = findViewById(R.id.edit_btn_general)
+        btnStudent = findViewById(R.id.edit_btn_student)
+        btnProfessional = findViewById(R.id.edit_btn_professional)
+
+        // Wire the segmented control → hidden roleInput
+        roleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                roleInput.setText(
+                    when (checkedId) {
+                        R.id.edit_btn_general -> "general"
+                        R.id.edit_btn_professional -> "professional"
+                        else -> "student"
+                    },
+                    false
+                )
+            }
+        }
 
         // Get plan ID from intent
         planId = intent.getLongExtra("plan_id", -1)
@@ -83,8 +103,16 @@ class PlanEditActivity : AppCompatActivity() {
                 deadlineInput.setText(plan.deadline.toString())
                 hoursInput.setText(plan.dailyHours.toString())
                 topicsInput.setText(plan.topics)
-                roleInput.setText(plan.role.capitalize(), false)
                 planContentInput.setText(plan.planText)
+
+                // Set the hidden role value and check the matching segment
+                val normalizedRole = plan.role.lowercase()
+                roleInput.setText(normalizedRole, false)
+                when (normalizedRole) {
+                    "general" -> roleToggleGroup.check(R.id.edit_btn_general)
+                    "professional" -> roleToggleGroup.check(R.id.edit_btn_professional)
+                    else -> roleToggleGroup.check(R.id.edit_btn_student)
+                }
             } ?: run {
                 Toast.makeText(this@PlanEditActivity, "Plan not found", Toast.LENGTH_SHORT).show()
                 finish()
@@ -162,8 +190,10 @@ class PlanEditActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                val newPlanText = callGeneratePlanAPI(goal, deadlineStr.toInt(), hoursStr.toInt(), role, topics)
-                
+                val newPlanText = callGeneratePlanAPI(
+                    goal, deadlineStr.toInt(), hoursStr.toInt(), role, topics
+                )
+
                 val updatedPlan = Plan(
                     id = planId,
                     goal = goal,
@@ -209,9 +239,10 @@ class PlanEditActivity : AppCompatActivity() {
         try {
             connection.requestMethod = "POST"
             connection.setRequestProperty("Content-Type", "application/json")
+            connection.setRequestProperty("Accept", "text/plain")
             connection.doOutput = true
             connection.connectTimeout = 15000
-            connection.readTimeout = 30000
+            connection.readTimeout = 90000
 
             val jsonBody = JSONObject().apply {
                 put("goal", goal)
@@ -219,6 +250,7 @@ class PlanEditActivity : AppCompatActivity() {
                 put("daily_hours", dailyHours)
                 put("role", role)
                 put("topics", topics)
+                put("plan_type", "Read & Practice (Both)") // default; edit screen doesn't expose plan type
             }
 
             connection.outputStream.use { os ->
@@ -226,21 +258,16 @@ class PlanEditActivity : AppCompatActivity() {
             }
 
             val responseCode = connection.responseCode
-            val response = if (responseCode in 200..299) {
-                connection.inputStream.bufferedReader().use { it.readText() }
-            } else {
-                connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "No error body"
+            if (responseCode !in 200..299) {
+                val error = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
+                throw Exception("Server error $responseCode: $error")
             }
 
-            if (responseCode in 200..299) {
-                val jsonResponse = JSONObject(response)
-                jsonResponse.getString("plan")
-            } else {
-                throw Exception("Server error $responseCode")
-            }
+            // Read the full streamed response
+            val response = connection.inputStream.bufferedReader().use { it.readText() }
+            response.trim()
         } finally {
             connection.disconnect()
         }
     }
-
 }
