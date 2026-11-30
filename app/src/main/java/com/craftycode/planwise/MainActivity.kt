@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
     private fun updateFormForRole(role: String) {
         currentRole = role
         TransitionManager.beginDelayedTransition(
-            findViewById<android.view.View>(android.R.id.content),
+            window.decorView as android.view.ViewGroup,
             AutoTransition().setDuration(180)
         )
 

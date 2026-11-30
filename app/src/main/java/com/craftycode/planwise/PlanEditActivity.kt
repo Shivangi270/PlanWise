@@ -67,8 +67,7 @@ class PlanEditActivity : AppCompatActivity() {
                         R.id.edit_btn_general -> "general"
                         R.id.edit_btn_professional -> "professional"
                         else -> "student"
-                    },
-                    false
+                    }
                 )
             }
         }
@@ -107,7 +106,7 @@ class PlanEditActivity : AppCompatActivity() {
 
                 // Set the hidden role value and check the matching segment
                 val normalizedRole = plan.role.lowercase()
-                roleInput.setText(normalizedRole, false)
+                roleInput.setText(normalizedRole)
                 when (normalizedRole) {
                     "general" -> roleToggleGroup.check(R.id.edit_btn_general)
                     "professional" -> roleToggleGroup.check(R.id.edit_btn_professional)
