@@ -1,15 +1,19 @@
 package com.craftycode.planwise
 
 import android.content.Context
-import android.content.SharedPreferences
 import android.content.Intent
+import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
@@ -19,12 +23,15 @@ import com.craftycode.planwise.data.PlanDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.*
 
 class ProfileActivity : AppCompatActivity() {
 
     private lateinit var avatarText: TextView
+    private lateinit var avatarImage: ImageView
     private lateinit var userNameText: TextView
     private lateinit var userEmailText: TextView
     private lateinit var plansCountText: TextView
@@ -38,10 +45,16 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var rateCard: CardView
     private lateinit var clearPlansCard: CardView
 
-    // SharedPreferences for user name
+    // SharedPreferences for user name and custom image
     private lateinit var sharedPrefs: SharedPreferences
     private val PREFS_NAME = "PlanWisePrefs"
     private val KEY_USER_NAME = "user_name"
+    private var customImageFile: File? = null
+
+    // Activity Result Launcher for Gallery
+    private val pickImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        uri?.let { saveImageToInternalStorage(it) }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -53,6 +66,7 @@ class ProfileActivity : AppCompatActivity() {
 
         // Initialize views
         avatarText = findViewById(R.id.profile_avatar_text)
+        avatarImage = findViewById(R.id.profile_avatar_image)
         userNameText = findViewById(R.id.profile_user_name)
         userEmailText = findViewById(R.id.profile_user_email)
         plansCountText = findViewById(R.id.profile_plans_count)
@@ -66,6 +80,11 @@ class ProfileActivity : AppCompatActivity() {
         rateCard = findViewById(R.id.profile_rate_card)
         clearPlansCard = findViewById(R.id.profile_clear_plans_card)
 
+        // Avatar Container Click Listener
+        findViewById<FrameLayout>(R.id.avatar_container).setOnClickListener {
+            pickImageLauncher.launch("image/*")
+        }
+
         // Load saved name or use default
         val savedName = sharedPrefs.getString(KEY_USER_NAME, "PlanWise User")
         userNameText.text = savedName
@@ -73,6 +92,9 @@ class ProfileActivity : AppCompatActivity() {
 
         // Set avatar initials from name
         updateAvatarInitials(savedName ?: "PlanWise User")
+        
+        // Load Custom Avatar if it exists
+        loadProfileAvatar()
 
         // Load stats
         loadProfileStats()
@@ -111,6 +133,37 @@ class ProfileActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadProfileStats()
+    }
+
+    private fun loadProfileAvatar() {
+        customImageFile = File(filesDir, "profile_pic.jpg")
+        if (customImageFile?.exists() == true) {
+            val bitmap = BitmapFactory.decodeFile(customImageFile?.absolutePath)
+            avatarImage.setImageBitmap(bitmap)
+            avatarImage.visibility = android.view.View.VISIBLE
+            avatarText.visibility = android.view.View.GONE
+        } else {
+            avatarImage.visibility = android.view.View.GONE
+            avatarText.visibility = android.view.View.VISIBLE
+        }
+    }
+
+    private fun saveImageToInternalStorage(uri: Uri) {
+        try {
+            val inputStream = contentResolver.openInputStream(uri)
+            val bitmap = BitmapFactory.decodeStream(inputStream)
+            
+            val file = File(filesDir, "profile_pic.jpg")
+            val outputStream = FileOutputStream(file)
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+            outputStream.close()
+            inputStream?.close()
+            
+            loadProfileAvatar()
+            Toast.makeText(this, "✅ Profile picture updated!", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "Failed to save image", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun updateAvatarInitials(name: String) {
@@ -318,4 +371,7 @@ class ProfileActivity : AppCompatActivity() {
             .show()
     }
 
+    override fun onBackPressed() {
+        super.onBackPressed()
+    }
 }

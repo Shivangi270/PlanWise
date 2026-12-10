@@ -11,7 +11,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PlanWise"
-        android:usesCleartextTraffic="true">
+        android:usesCleartextTraffic="true"
+        tools:targetApi="31">
         
         <!-- Dashboard Activity (Launcher) -->
         <activity
@@ -24,7 +25,19 @@
             </intent-filter>
         </activity>
         
-        <!-- Plan Creation Activity -->
+        <!-- Plan Choice Activity (NEW) -->
+        <activity
+            android:name=".PlanChoiceActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PlanWise" />
+
+        <!-- Manual Plan Activity (NEW) -->
+        <activity
+            android:name=".ManualPlanActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PlanWise" />
+
+        <!-- Plan Creation Activity (AI) -->
         <activity
             android:name=".MainActivity"
             android:exported="false"
