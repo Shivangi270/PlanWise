@@ -45,16 +45,36 @@
                         android:textStyle="bold" />
 
                     <!-- Profile Icon -->
-                    <ImageView
-                        android:id="@+id/profile_icon"
+                    <androidx.cardview.widget.CardView
+                        android:id="@+id/profile_icon_container"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:src="@drawable/ic_profile"
-                        android:padding="6dp"
+                        app:cardCornerRadius="20dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#80FFFFFF"
                         android:clickable="true"
-                        android:focusable="true"
-                        android:background="@drawable/avatar_background"
-                        android:contentDescription="Profile" />
+                        android:focusable="true">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+                            
+                            <ImageView
+                                android:id="@+id/dashboard_avatar_icon"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:src="@drawable/ic_profile"
+                                android:padding="8dp"
+                                app:tint="#FFFFFF"/>
+
+                            <ImageView
+                                android:id="@+id/dashboard_avatar_image"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="centerCrop"
+                                android:visibility="gone" />
+                        </FrameLayout>
+                    </androidx.cardview.widget.CardView>
                 </LinearLayout>
 
                 <!-- Stats Row -->
@@ -150,7 +170,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Quick Actions Section (REDESIGNED) -->
+        <!-- Quick Actions Section -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -245,7 +265,7 @@
             </androidx.cardview.widget.CardView>
         </LinearLayout>
 
-        <!-- Recent Plans Section Header with View All -->
+        <!-- Recent Plans Section Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -280,7 +300,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
-            <!-- Empty state populated dynamically -->
         </LinearLayout>
 
         <!-- Motivational Quote -->

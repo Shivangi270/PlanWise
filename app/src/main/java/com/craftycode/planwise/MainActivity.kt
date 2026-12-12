@@ -144,6 +144,10 @@ class MainActivity : AppCompatActivity() {
 
         savePlanButton.visibility = android.view.View.GONE
         updateLimitStatus()
+
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     private fun updateFormForRole(role: String) {

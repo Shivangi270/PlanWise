@@ -57,6 +57,10 @@ class ManualPlanActivity : AppCompatActivity() {
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btn_save_manual_plan).setOnClickListener {
             savePlan()
         }
+
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     private fun savePlan() {

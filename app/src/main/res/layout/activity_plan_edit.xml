@@ -20,7 +20,6 @@
             android:padding="8dp"
             android:clickable="true"
             android:focusable="true"
-            android:onClick="onBackPressed"
             android:layout_marginBottom="8dp" />
 
         <!-- Header -->

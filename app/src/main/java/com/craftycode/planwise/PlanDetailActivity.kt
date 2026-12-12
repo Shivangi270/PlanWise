@@ -58,6 +58,10 @@ class PlanDetailActivity : AppCompatActivity() {
         completeButton.setOnClickListener {
             toggleCompletion()
         }
+
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     override fun onResume() {

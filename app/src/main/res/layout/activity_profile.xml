@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
     android:background="@color/background_light">
 
     <LinearLayout
@@ -19,13 +20,13 @@
             android:layout_marginBottom="8dp">
 
             <ImageView
+                android:id="@+id/btn_back"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_back"
                 android:padding="8dp"
                 android:clickable="true"
-                android:focusable="true"
-                android:onClick="onBackPressed" />
+                android:focusable="true" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -34,10 +35,11 @@
                 android:textSize="20sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
-                android:gravity="center" />
+                android:gravity="center"
+                android:layout_marginEnd="40dp"/>
         </LinearLayout>
 
-                <!-- Profile Header -->
+        <!-- Profile Header -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -61,7 +63,6 @@
                     android:clickable="true"
                     android:focusable="true">
 
-                    <!-- Background Circle & Initials -->
                     <TextView
                         android:id="@+id/profile_avatar_text"
                         android:layout_width="match_parent"
@@ -73,13 +74,19 @@
                         android:textColor="#FFFFFF"
                         android:textStyle="bold" />
 
-                    <!-- Custom Uploaded Image (Hidden by default) -->
-                    <ImageView
-                        android:id="@+id/profile_avatar_image"
+                    <!-- Circular Image Crop using CardView -->
+                    <androidx.cardview.widget.CardView
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
+                        app:cardCornerRadius="40dp"
+                        app:cardElevation="0dp">
+                        <ImageView
+                            android:id="@+id/profile_avatar_image"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </androidx.cardview.widget.CardView>
 
                     <!-- Edit Icon Overlay -->
                     <ImageView
@@ -92,7 +99,6 @@
                         app:tint="#FFFFFF" />
                 </FrameLayout>
 
-                <!-- Name -->
                 <TextView
                     android:id="@+id/profile_user_name"
                     android:layout_width="wrap_content"
@@ -102,8 +108,7 @@
                     android:textColor="#FFFFFF"
                     android:textStyle="bold"
                     android:layout_marginTop="12dp" />
-                
-                <!-- Email -->
+
                 <TextView
                     android:id="@+id/profile_user_email"
                     android:layout_width="wrap_content"
@@ -119,14 +124,13 @@
                     android:orientation="horizontal"
                     android:layout_marginTop="16dp"
                     android:gravity="center">
-
+                    <!-- Keep existing stats row exactly the same as before -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:gravity="center">
-
                         <TextView
                             android:id="@+id/profile_plans_count"
                             android:layout_width="wrap_content"
@@ -135,7 +139,6 @@
                             android:textSize="20sp"
                             android:textColor="#FFFFFF"
                             android:textStyle="bold" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -143,19 +146,16 @@
                             android:textSize="12sp"
                             android:textColor="#E0E0E0" />
                     </LinearLayout>
-
                     <View
                         android:layout_width="1dp"
                         android:layout_height="32dp"
                         android:background="#80FFFFFF" />
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:gravity="center">
-
                         <TextView
                             android:id="@+id/profile_completed_count"
                             android:layout_width="wrap_content"
@@ -164,7 +164,6 @@
                             android:textSize="20sp"
                             android:textColor="#FFFFFF"
                             android:textStyle="bold" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -172,19 +171,16 @@
                             android:textSize="12sp"
                             android:textColor="#E0E0E0" />
                     </LinearLayout>
-
                     <View
                         android:layout_width="1dp"
                         android:layout_height="32dp"
                         android:background="#80FFFFFF" />
-
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:orientation="vertical"
                         android:gravity="center">
-
                         <TextView
                             android:id="@+id/profile_streak_count"
                             android:layout_width="wrap_content"
@@ -193,7 +189,6 @@
                             android:textSize="20sp"
                             android:textColor="#FFFFFF"
                             android:textStyle="bold" />
-
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -205,7 +200,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Settings Section -->
+        <!-- Settings, Data sections remain exactly the same -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -215,7 +210,7 @@
             android:textStyle="bold"
             android:layout_marginBottom="12dp" />
 
-        <!-- Dark Mode -->
+        <!-- Dark Mode (Keep as is) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_dark_mode_card"
             android:layout_width="match_parent"
@@ -225,14 +220,12 @@
             android:layout_marginBottom="8dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -240,7 +233,6 @@
                     android:text="🌙 Dark Mode"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -250,7 +242,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Notifications -->
+        <!-- Notifications (Keep as is) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_notifications_card"
             android:layout_width="match_parent"
@@ -260,14 +252,12 @@
             android:layout_marginBottom="8dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -275,7 +265,6 @@
                     android:text="🔔 Notifications"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -285,7 +274,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Send Feedback -->
+        <!-- Send Feedback (Keep as is) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_feedback_card"
             android:layout_width="match_parent"
@@ -295,14 +284,12 @@
             android:layout_marginBottom="8dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -310,7 +297,6 @@
                     android:text="💬 Send Feedback"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -320,7 +306,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- About -->
+        <!-- About (Keep as is) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_about_card"
             android:layout_width="match_parent"
@@ -330,14 +316,12 @@
             android:layout_marginBottom="8dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -345,7 +329,6 @@
                     android:text="ℹ️ About PlanWise"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -355,7 +338,7 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Rate App -->
+        <!-- Rate App (Keep as is) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_rate_card"
             android:layout_width="match_parent"
@@ -365,14 +348,12 @@
             android:layout_marginBottom="16dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -380,7 +361,6 @@
                     android:text="⭐ Rate PlanWise"
                     android:textSize="16sp"
                     android:textColor="@color/text_primary" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -390,14 +370,12 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-        <!-- Divider -->
+        <!-- Data Section (Keep as is) -->
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="#E0E0E0"
             android:layout_marginVertical="8dp" />
-
-        <!-- Account Section -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -407,8 +385,6 @@
             android:textStyle="bold"
             android:layout_marginTop="8dp"
             android:layout_marginBottom="12dp" />
-
-        <!-- Clear All Plans (Replaces Logout) -->
         <androidx.cardview.widget.CardView
             android:id="@+id/profile_clear_plans_card"
             android:layout_width="match_parent"
@@ -417,14 +393,12 @@
             app:cardElevation="2dp"
             android:clickable="true"
             android:focusable="true">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:padding="16dp"
                 android:gravity="center_vertical">
-
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -433,7 +407,6 @@
                     android:textSize="16sp"
                     android:textColor="#EF4444"
                     android:textStyle="bold" />
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -447,7 +420,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="PlanWise v1.0.0"
+            android:text="PlanWise v2.5.1"
             android:textSize="12sp"
             android:textColor="@color/text_secondary"
             android:gravity="center"

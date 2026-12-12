@@ -87,6 +87,10 @@ class PlanEditActivity : AppCompatActivity() {
         updateButton.setOnClickListener { updatePlan() }
         regenerateButton.setOnClickListener { regeneratePlan() }
         cancelButton.setOnClickListener { finish() }
+
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            onBackPressedDispatcher.onBackPressed()
+        }
     }
 
     private fun loadPlan() {

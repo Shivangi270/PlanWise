@@ -25,7 +25,6 @@
                 android:padding="8dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="onBackPressed"
                 android:layout_weight="0" />
 
             <View
