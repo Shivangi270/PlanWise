@@ -41,6 +41,11 @@ class PlanDetailActivity : AppCompatActivity() {
         editButton = findViewById(R.id.detail_edit_button)
         completeButton = findViewById(R.id.detail_complete_button)
 
+        // FIXED: Back button
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            finish()
+        }
+
         planId = intent.getLongExtra("plan_id", -1)
         if (planId != -1L) {
             loadPlan(planId)
@@ -58,10 +63,6 @@ class PlanDetailActivity : AppCompatActivity() {
         completeButton.setOnClickListener {
             toggleCompletion()
         }
-
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
     }
 
     override fun onResume() {
@@ -71,31 +72,12 @@ class PlanDetailActivity : AppCompatActivity() {
         }
     }
 
-        private fun markdownToHtml(markdown: String): String {
+    private fun markdownToHtml(markdown: String): String {
         val extensions = listOf(TablesExtension.create())
-        val parser = Parser.builder()
-            .extensions(extensions)
-            .build()
-        val renderer = HtmlRenderer.builder()
-            .extensions(extensions)
-            .build()
-        val document = parser.parse(markdown)
-        val html = renderer.render(document)
-        return wrapTablesForMobile(html)
-    }
-
-    private fun wrapTablesForMobile(html: String): String {
-        val wrapped = html
-            .replace(
-                "<table>",
-                "<div style='overflow-x:auto;'><table border='1' cellpadding='6' cellspacing='0' style='border-collapse:collapse; font-size:12px;'>"
-            )
-            .replace(
-                "</table>",
-                "</table></div>"
-            )
-        
-        return wrapped
+        val parser = Parser.builder().extensions(extensions).build()
+        val renderer = HtmlRenderer.builder().extensions(extensions).build()
+        val html = renderer.render(parser.parse(markdown))
+        return html.replace("\n", "<br>")
     }
 
     private fun loadPlan(planId: Long) {
@@ -110,8 +92,13 @@ class PlanDetailActivity : AppCompatActivity() {
                 goalText.text = "🎯 ${plan.goal}"
                 detailsText.text = "📅 ${plan.deadline} days • ⏰ ${plan.dailyHours} hrs/day • 👤 ${plan.role.capitalize()}"
 
-                val html = markdownToHtml(plan.planText)
-                planContentText.text = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
+                // If it's a manual plan (HTML), just load it. If AI, parse markdown.
+                if (plan.planText.trim().startsWith("<")) {
+                    planContentText.text = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT)
+                } else {
+                    val html = markdownToHtml(plan.planText)
+                    planContentText.text = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
+                }
 
                 val date = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
                     .format(java.util.Date(plan.createdAt))
@@ -151,5 +138,4 @@ class PlanDetailActivity : AppCompatActivity() {
             }
         }
     }
-
 }

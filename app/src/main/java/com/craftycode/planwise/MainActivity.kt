@@ -134,20 +134,17 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        planTypeToggleGroup.addOnButtonCheckedListener { _, _, _ ->
-            // Nothing needed here — currentPlanType is read at generate time via helper
-        }
-
         generateButton.setOnClickListener { generatePlan() }
         reviewButton.setOnClickListener { reviewPlan() }
         savePlanButton.setOnClickListener { savePlanToDatabase() }
 
+        // FIXED: Simple finish() for back button
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            finish()
+        }
+
         savePlanButton.visibility = android.view.View.GONE
         updateLimitStatus()
-
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
     }
 
     private fun updateFormForRole(role: String) {
@@ -325,7 +322,6 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 var firstChunkReceived = false
-
                 streamGeneratePlanAPI(
                     currentGoal, currentDeadline, currentHours,
                     currentRole, currentTopics, currentPlanType,
@@ -347,18 +343,6 @@ class MainActivity : AppCompatActivity() {
                     updateLimitStatus()
                 }
                 incrementGenerationCount()
-            } catch (e: TimeoutCancellationException) {
-                withContext(Dispatchers.Main) {
-                    resultText.text = "⏱️ Request timed out. Please try again."
-                    loadingText.visibility = android.view.View.GONE
-                    generateButton.isEnabled = true
-                }
-            } catch (e: SocketTimeoutException) {
-                withContext(Dispatchers.Main) {
-                    resultText.text = "🌐 Network timeout. Please check your connection."
-                    loadingText.visibility = android.view.View.GONE
-                    generateButton.isEnabled = true
-                }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     resultText.text = "❌ Error: ${e.message}"
@@ -377,19 +361,8 @@ class MainActivity : AppCompatActivity() {
 
         val planText = if (currentPlanText.isNotEmpty()) currentPlanText else resultText.text.toString()
 
-        if (planText.isEmpty() ||
-            planText.contains("Click 'Generate Plan'") ||
-            planText.contains("Error") ||
-            planText.contains("timeout") ||
-            planText.contains("Generating your plan") ||
-            planText.contains("⚠️ The plan may be incomplete")
-        ) {
+        if (planText.isEmpty() || planText.contains("Click 'Generate Plan'") || planText.contains("Error")) {
             Toast.makeText(this, "Please generate a valid plan first", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        if (currentGoal.isEmpty()) {
-            Toast.makeText(this, "Please enter your goal first", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -406,12 +379,6 @@ class MainActivity : AppCompatActivity() {
                     reviewButton.isEnabled = true
                     loadingText.visibility = android.view.View.GONE
                     Toast.makeText(this@MainActivity, "✅ Review complete!", Toast.LENGTH_SHORT).show()
-                }
-            } catch (e: TimeoutCancellationException) {
-                withContext(Dispatchers.Main) {
-                    resultText.text = "⏱️ Review timed out. Please try again."
-                    reviewButton.isEnabled = true
-                    loadingText.visibility = android.view.View.GONE
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
@@ -466,13 +433,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private suspend fun streamGeneratePlanAPI(
-        goal: String,
-        deadline: Int,
-        dailyHours: Int,
-        role: String,
-        topics: String,
-        planType: String,
-        onFirstChunk: () -> Unit
+        goal: String, deadline: Int, dailyHours: Int, role: String, topics: String, planType: String, onFirstChunk: () -> Unit
     ) = withContext(Dispatchers.IO) {
         val url = URL("$BACKEND_URL/generate-plan")
         val connection = url.openConnection() as HttpURLConnection
@@ -493,14 +454,11 @@ class MainActivity : AppCompatActivity() {
                 put("plan_type", planType)
             }
 
-            connection.outputStream.use { os ->
-                os.write(jsonBody.toString().toByteArray())
-            }
+            connection.outputStream.use { os -> os.write(jsonBody.toString().toByteArray()) }
 
             val responseCode = connection.responseCode
             if (responseCode !in 200..299) {
-                val error = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
-                throw Exception("Server error $responseCode: $error")
+                throw Exception("Server error $responseCode")
             }
 
             val reader = BufferedReader(InputStreamReader(connection.inputStream, "UTF-8"))
@@ -548,14 +506,11 @@ class MainActivity : AppCompatActivity() {
                 put("goal", goal)
             }
 
-            connection.outputStream.use { os ->
-                os.write(jsonBody.toString().toByteArray())
-            }
+            connection.outputStream.use { os -> os.write(jsonBody.toString().toByteArray()) }
 
             val responseCode = connection.responseCode
             if (responseCode !in 200..299) {
-                val error = connection.errorStream?.bufferedReader()?.use { it.readText() } ?: "Unknown error"
-                throw Exception("Server error $responseCode: $error")
+                throw Exception("Server error $responseCode")
             }
 
             val reader = BufferedReader(InputStreamReader(connection.inputStream, "UTF-8"))

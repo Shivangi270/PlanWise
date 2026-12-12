@@ -61,9 +61,9 @@ class ProfileActivity : AppCompatActivity() {
         completedCountText = findViewById(R.id.profile_completed_count)
         streakCountText = findViewById(R.id.profile_streak_count)
 
-        // FIXED: Back button dispatcher
+        // FIXED: Back button
         findViewById<ImageView>(R.id.btn_back).setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
+            finish()
         }
 
         findViewById<FrameLayout>(R.id.avatar_container).setOnClickListener {
@@ -188,9 +188,6 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
-    // calculateStreak, sendFeedback, sendEmail, showClearPlansDialog, clearAllPlans, showAboutDialog
-    // remain exactly the same as your previous version.
-    
     private fun calculateStreak(plans: List<com.craftycode.planwise.data.Plan>): Int {
         if (plans.isEmpty()) return 0
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
@@ -295,7 +292,7 @@ class ProfileActivity : AppCompatActivity() {
     private fun showAboutDialog() {
         AlertDialog.Builder(this)
             .setTitle("About PlanWise")
-            .setMessage("PlanWise v2.5.1\n\nPlanWise is an AI-powered planning assistant that helps you create, manage, and achieve your goals.\n\nFeatures:\n• AI plan generation\n• Manual plan creation\n• Plan management\n• Goal tracking\n\nMade with ❤️ for students and professionals.")
+            .setMessage("PlanWise v2.5.2\n\nPlanWise is an AI-powered planning assistant that helps you create, manage, and achieve your goals.\n\nFeatures:\n• AI plan generation\n• Manual plan creation\n• Plan management\n• Goal tracking\n\nMade with ❤️ for students and professionals.")
             .setPositiveButton("OK", null)
             .show()
     }

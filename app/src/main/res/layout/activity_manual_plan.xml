@@ -16,10 +16,13 @@
         android:gravity="center_vertical">
 
         <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:id="@+id/btn_back"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:src="@drawable/ic_back"
-            app:tint="@color/text_primary" />
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true" />
 
         <TextView
             android:layout_width="match_parent"
@@ -29,7 +32,7 @@
             android:textColor="@color/text_primary"
             android:textStyle="bold"
             android:gravity="center"
-            android:layout_marginEnd="24dp"/>
+            android:layout_marginEnd="40dp"/>
     </LinearLayout>
 
     <!-- Role Selector -->

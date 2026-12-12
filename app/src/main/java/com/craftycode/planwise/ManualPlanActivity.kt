@@ -31,7 +31,11 @@ class ManualPlanActivity : AppCompatActivity() {
         planInput = findViewById(R.id.manual_plan_input)
         roleToggleGroup = findViewById(R.id.manual_role_toggle_group)
 
-        // Role toggle listener
+        // FIXED: Standard finish() for back button
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            finish()
+        }
+
         roleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 selectedRole = when (checkedId) {
@@ -42,7 +46,6 @@ class ManualPlanActivity : AppCompatActivity() {
             }
         }
 
-        // Formatting Toolbar Setup
         findViewById<ImageButton>(R.id.btn_bold).setOnClickListener { toggleStyle(Typeface.BOLD) }
         findViewById<ImageButton>(R.id.btn_italic).setOnClickListener { toggleStyle(Typeface.ITALIC) }
         findViewById<ImageButton>(R.id.btn_underline).setOnClickListener { toggleUnderline() }
@@ -53,13 +56,8 @@ class ManualPlanActivity : AppCompatActivity() {
         
         findViewById<ImageButton>(R.id.btn_bullet).setOnClickListener { applyBullet() }
 
-        // Save Button
         findViewById<com.google.android.material.button.MaterialButton>(R.id.btn_save_manual_plan).setOnClickListener {
             savePlan()
-        }
-
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
         }
     }
 
@@ -74,7 +72,7 @@ class ManualPlanActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val plan = Plan(
-                    goal = "Manual Plan", // Default goal since they didn't fill a form
+                    goal = "Manual Plan", 
                     deadline = 1,
                     dailyHours = 1,
                     role = selectedRole,
@@ -94,8 +92,6 @@ class ManualPlanActivity : AppCompatActivity() {
             }
         }
     }
-
-    // --- Formatting Helpers ---
 
     private fun toggleStyle(style: Int) {
         val start = planInput.selectionStart
@@ -161,7 +157,6 @@ class ManualPlanActivity : AppCompatActivity() {
         var lineStart = selection
         while (lineStart > 0 && text[lineStart - 1] != '\n') lineStart--
         
-        // Insert a bullet character if it's not there
         if (lineStart < text.length && (lineStart == 0 || text[lineStart - 1] == '\n')) {
             text.insert(lineStart, "• ")
             planInput.setSelection(selection + 2)

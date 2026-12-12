@@ -59,6 +59,11 @@ class PlanEditActivity : AppCompatActivity() {
         btnStudent = findViewById(R.id.edit_btn_student)
         btnProfessional = findViewById(R.id.edit_btn_professional)
 
+        // FIXED: Standard finish() for back button
+        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+            finish()
+        }
+
         // Wire the segmented control → hidden roleInput
         roleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
@@ -87,10 +92,6 @@ class PlanEditActivity : AppCompatActivity() {
         updateButton.setOnClickListener { updatePlan() }
         regenerateButton.setOnClickListener { regeneratePlan() }
         cancelButton.setOnClickListener { finish() }
-
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
-            onBackPressedDispatcher.onBackPressed()
-        }
     }
 
     private fun loadPlan() {
