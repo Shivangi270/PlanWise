@@ -3,7 +3,8 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_light">
+    android:background="@color/background_light"
+    android:fitsSystemWindows="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,7 +12,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Back Button -->
+        <!-- Back Button & Edit Button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -19,6 +20,7 @@
             android:layout_marginBottom="8dp">
 
             <ImageView
+                android:id="@+id/btn_back"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:src="@drawable/ic_back"
@@ -43,7 +45,7 @@
                 android:contentDescription="Edit plan" />
         </LinearLayout>
 
-        <!-- Header -->
+        <!-- Header with Gradient Background -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -107,7 +109,7 @@
             android:textColor="@color/text_secondary"
             android:layout_marginBottom="16dp" />
 
-                        <!-- Plan Content Card -->
+        <!-- Plan Content Card -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -115,29 +117,22 @@
             app:cardElevation="4dp"
             android:layout_marginBottom="16dp">
 
-            <ScrollView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxHeight="600dp">
+                android:orientation="vertical"
+                android:background="@color/surface_white"
+                android:padding="16dp">
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/detail_plan_content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:background="@color/surface_white"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/detail_plan_content"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="Plan content will appear here..."
-                        android:textSize="14sp"
-                        android:textColor="@color/text_primary"
-                        android:lineSpacingExtra="8dp"
-                        android:lineSpacingMultiplier="1.2" />
-                </LinearLayout>
-            </ScrollView>
+                    android:text="Plan content will appear here..."
+                    android:textSize="14sp"
+                    android:textColor="@color/text_primary"
+                    android:lineSpacingExtra="6dp" />
+            </LinearLayout>
         </androidx.cardview.widget.CardView>
 
         <!-- Complete Button -->

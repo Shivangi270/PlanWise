@@ -53,29 +53,20 @@ class DashboardActivity : AppCompatActivity() {
         }
         welcomeText.text = greeting
 
-        // FIXED: Route to PlanChoiceActivity
         createPlanButton.setOnClickListener {
-            val intent = Intent(this, PlanChoiceActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            startActivity(Intent(this, PlanChoiceActivity::class.java))
         }
 
         viewPlansCard.setOnClickListener {
-            val intent = Intent(this, PlanListActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            startActivity(Intent(this, PlanListActivity::class.java))
         }
 
         viewAllPlansButton.setOnClickListener {
-            val intent = Intent(this, PlanListActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            startActivity(Intent(this, PlanListActivity::class.java))
         }
 
         profileIconContainer.setOnClickListener {
-            val intent = Intent(this, ProfileActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
         loadCustomAvatar()
@@ -131,11 +122,11 @@ class DashboardActivity : AppCompatActivity() {
                             .format(Date(plan.createdAt))
                         dateText.text = date
                         
+                        // CRITICAL FIX: Ensure we pass the Long ID
                         planView.setOnClickListener {
                             val intent = Intent(this@DashboardActivity, PlanDetailActivity::class.java)
-                            intent.putExtra("plan_id", plan.id)
+                            intent.putExtra("plan_id", plan.id) // plan.id is a Long
                             startActivity(intent)
-                            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
                         }
                         recentPlansContainer.addView(planView)
                     }

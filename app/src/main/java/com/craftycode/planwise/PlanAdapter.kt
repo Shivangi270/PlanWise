@@ -10,7 +10,7 @@ import com.craftycode.planwise.data.Plan
 class PlanAdapter(
     private var plans: List<Plan>,
     private val onItemClick: (Plan) -> Unit,
-    private val onDeleteClick: (Plan, Int) -> Unit  // Added delete callback
+    private val onDeleteClick: (Plan, Int) -> Unit
 ) : RecyclerView.Adapter<PlanAdapter.PlanViewHolder>() {
 
     class PlanViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -29,16 +29,14 @@ class PlanAdapter(
     override fun onBindViewHolder(holder: PlanViewHolder, position: Int) {
         val plan = plans[position]
         holder.goalText.text = plan.goal
-        holder.detailsText.text = "${plan.dailyHours} hrs/day • ${plan.deadline} days • ${plan.role}"
+        holder.detailsText.text = "${plan.dailyHours} hrs/day • ${plan.deadline} days • ${plan.role.replaceFirstChar { it.uppercase() }}"
         holder.dateText.text = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
             .format(java.util.Date(plan.createdAt))
         
-        // Click to view plan details
         holder.itemView.setOnClickListener {
             onItemClick(plan)
         }
         
-        // Delete button
         holder.deleteButton.setOnClickListener {
             onDeleteClick(plan, position)
         }

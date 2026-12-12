@@ -28,16 +28,21 @@ class PlanListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_plan_list)
 
+        // CRITICAL FIX: Add back button listener
+        findViewById<android.widget.ImageView>(R.id.btn_back).setOnClickListener {
+            finish()
+        }
+
         recyclerView = findViewById(R.id.plan_recycler_view)
         emptyText = findViewById(R.id.empty_text)
 
         adapter = PlanAdapter(
             plans = emptyList(),
             onItemClick = { plan ->
+                // CRITICAL FIX: Pass the Long ID to detail activity
                 val intent = Intent(this, PlanDetailActivity::class.java)
                 intent.putExtra("plan_id", plan.id)
                 startActivity(intent)
-                overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
             },
             onDeleteClick = { plan, position ->
                 showDeleteConfirmationDialog(plan, position)
@@ -109,5 +114,4 @@ class PlanListActivity : AppCompatActivity() {
             }
         }
     }
-
 }
