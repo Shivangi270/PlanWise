@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 
 class ManualPlanActivity : AppCompatActivity() {
 
+    private lateinit var titleInput: EditText
     private lateinit var planInput: EditText
     private lateinit var roleToggleGroup: MaterialButtonToggleGroup
     private var selectedRole = "student"
@@ -28,10 +29,10 @@ class ManualPlanActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_manual_plan)
 
+        titleInput = findViewById(R.id.manual_plan_title)
         planInput = findViewById(R.id.manual_plan_input)
         roleToggleGroup = findViewById(R.id.manual_role_toggle_group)
 
-        // FIXED: Standard finish() for back button
         findViewById<ImageView>(R.id.btn_back).setOnClickListener {
             finish()
         }
@@ -62,6 +63,12 @@ class ManualPlanActivity : AppCompatActivity() {
     }
 
     private fun savePlan() {
+        val title = titleInput.text.toString().trim()
+        if (title.isEmpty()) {
+            Toast.makeText(this, "Please enter a title for your plan.", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val htmlString = Html.toHtml(planInput.text, Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE).trim()
         
         if (htmlString.isEmpty() || htmlString == "<p><br></p>") {
@@ -72,7 +79,7 @@ class ManualPlanActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val plan = Plan(
-                    goal = "Manual Plan", 
+                    goal = title, // Save the title as the goal
                     deadline = 1,
                     dailyHours = 1,
                     role = selectedRole,

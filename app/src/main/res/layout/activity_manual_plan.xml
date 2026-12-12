@@ -35,167 +35,197 @@
             android:layout_marginEnd="40dp"/>
     </LinearLayout>
 
-    <!-- Role Selector -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="I am a..."
-        android:textSize="13sp"
-        android:textColor="@color/text_primary"
-        android:textStyle="bold"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="6dp" />
-
-    <com.google.android.material.button.MaterialButtonToggleGroup
-        android:id="@+id/manual_role_toggle_group"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="16dp"
-        app:singleSelection="true"
-        app:selectionRequired="true"
-        app:checkedButton="@id/manual_btn_student">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/manual_btn_general"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="General"
-            android:textSize="13sp"
-            app:cornerRadius="8dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/manual_btn_student"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Student"
-            android:textSize="13sp"
-            app:cornerRadius="8dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/manual_btn_professional"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Professional"
-            android:textSize="13sp"
-            app:cornerRadius="8dp" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
-
-    <!-- Formatting Toolbar -->
-    <HorizontalScrollView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/surface_white"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="4dp">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-
-            <ImageButton
-                android:id="@+id/btn_bold"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_format_bold" />
-
-            <ImageButton
-                android:id="@+id/btn_italic"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_format_italic" />
-
-            <ImageButton
-                android:id="@+id/btn_underline"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_format_underline" />
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="24dp"
-                android:background="#E0E0E0"
-                android:layout_marginHorizontal="4dp" />
-
-            <TextView
-                android:id="@+id/btn_style_heading"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:text="H1"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginHorizontal="2dp"
-                android:background="?attr/selectableItemBackgroundBorderless"/>
-
-            <TextView
-                android:id="@+id/btn_style_subheading"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:text="H2"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:layout_marginHorizontal="2dp"
-                android:background="?attr/selectableItemBackgroundBorderless"/>
-
-            <TextView
-                android:id="@+id/btn_style_normal"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:text="P"
-                android:textSize="14sp"
-                android:gravity="center"
-                android:layout_marginHorizontal="2dp"
-                android:background="?attr/selectableItemBackgroundBorderless"/>
-
-            <View
-                android:layout_width="1dp"
-                android:layout_height="24dp"
-                android:background="#E0E0E0"
-                android:layout_marginHorizontal="4dp" />
-
-            <ImageButton
-                android:id="@+id/btn_bullet"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/ic_format_bullet" />
-        </LinearLayout>
-    </HorizontalScrollView>
-
-    <!-- The Editor -->
-    <androidx.core.widget.NestedScrollView
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:background="@color/surface_white"
-        android:padding="16dp"
-        android:layout_margin="16dp">
+        android:fillViewport="true">
 
-        <EditText
-            android:id="@+id/manual_plan_input"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@null"
-            android:gravity="top|start"
-            android:hint="Start typing your plan here..."
-            android:inputType="textMultiLine|textCapSentences"
-            android:lineSpacingExtra="4dp"
-            android:textSize="16sp"
-            android:textColor="@color/text_primary" />
-    </androidx.core.widget.NestedScrollView>
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="16dp">
+
+            <!-- Plan Title Input -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Plan Title"
+                android:textSize="13sp"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                android:hint="e.g., Weekend Prep, JEE Revision"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/manual_plan_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="text" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Role Selector -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="I am a..."
+                android:textSize="13sp"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                android:layout_marginBottom="6dp" />
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/manual_role_toggle_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:singleSelection="true"
+                app:selectionRequired="true"
+                app:checkedButton="@id/manual_btn_student">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manual_btn_general"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="General"
+                    android:textSize="13sp"
+                    app:cornerRadius="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manual_btn_student"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Student"
+                    android:textSize="13sp"
+                    app:cornerRadius="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manual_btn_professional"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Professional"
+                    android:textSize="13sp"
+                    app:cornerRadius="8dp" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <!-- Formatting Toolbar -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/surface_white"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <ImageButton
+                        android:id="@+id/btn_bold"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_format_bold" />
+
+                    <ImageButton
+                        android:id="@+id/btn_italic"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_format_italic" />
+
+                    <ImageButton
+                        android:id="@+id/btn_underline"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_format_underline" />
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginHorizontal="4dp" />
+
+                    <TextView
+                        android:id="@+id/btn_style_heading"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:text="H1"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:layout_marginHorizontal="2dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"/>
+
+                    <TextView
+                        android:id="@+id/btn_style_subheading"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:text="H2"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:gravity="center"
+                        android:layout_marginHorizontal="2dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"/>
+
+                    <TextView
+                        android:id="@+id/btn_style_normal"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:text="P"
+                        android:textSize="14sp"
+                        android:gravity="center"
+                        android:layout_marginHorizontal="2dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"/>
+
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="24dp"
+                        android:background="#E0E0E0"
+                        android:layout_marginHorizontal="4dp" />
+
+                    <ImageButton
+                        android:id="@+id/btn_bullet"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:src="@drawable/ic_format_bullet" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- The Editor -->
+            <EditText
+                android:id="@+id/manual_plan_input"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:background="@color/surface_white"
+                android:gravity="top|start"
+                android:hint="Start typing your plan here..."
+                android:inputType="textMultiLine|textCapSentences"
+                android:padding="16dp"
+                android:lineSpacingExtra="4dp"
+                android:textSize="16sp"
+                android:textColor="@color/text_primary" />
+
+        </LinearLayout>
+    </ScrollView>
 
     <!-- Save Button -->
     <com.google.android.material.button.MaterialButton

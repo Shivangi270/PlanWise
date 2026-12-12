@@ -41,7 +41,6 @@ class PlanDetailActivity : AppCompatActivity() {
         editButton = findViewById(R.id.detail_edit_button)
         completeButton = findViewById(R.id.detail_complete_button)
 
-        // FIXED: Back button
         findViewById<ImageView>(R.id.btn_back).setOnClickListener {
             finish()
         }
@@ -51,13 +50,14 @@ class PlanDetailActivity : AppCompatActivity() {
             loadPlan(planId)
         } else {
             goalText.text = "Plan not found"
+            Toast.makeText(this, "Error: Plan ID not found", Toast.LENGTH_SHORT).show()
+            finish()
         }
 
         editButton.setOnClickListener {
             val intent = Intent(this, PlanEditActivity::class.java)
             intent.putExtra("plan_id", planId)
             startActivity(intent)
-            overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out)
         }
 
         completeButton.setOnClickListener {
@@ -72,14 +72,6 @@ class PlanDetailActivity : AppCompatActivity() {
         }
     }
 
-    private fun markdownToHtml(markdown: String): String {
-        val extensions = listOf(TablesExtension.create())
-        val parser = Parser.builder().extensions(extensions).build()
-        val renderer = HtmlRenderer.builder().extensions(extensions).build()
-        val html = renderer.render(parser.parse(markdown))
-        return html.replace("\n", "<br>")
-    }
-
     private fun loadPlan(planId: Long) {
         lifecycleScope.launch {
             val plan = withContext(Dispatchers.IO) {
@@ -90,14 +82,22 @@ class PlanDetailActivity : AppCompatActivity() {
 
             if (plan != null) {
                 goalText.text = "🎯 ${plan.goal}"
-                detailsText.text = "📅 ${plan.deadline} days • ⏰ ${plan.dailyHours} hrs/day • 👤 ${plan.role.capitalize()}"
+                detailsText.text = "📅 ${plan.deadline} days • ⏰ ${plan.dailyHours} hrs/day • 👤 ${plan.role.replaceFirstChar { it.uppercase() }}"
 
-                // If it's a manual plan (HTML), just load it. If AI, parse markdown.
-                if (plan.planText.trim().startsWith("<")) {
-                    planContentText.text = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT)
-                } else {
-                    val html = markdownToHtml(plan.planText)
-                    planContentText.text = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
+                try {
+                    // SAFE PARSING: Check if it's HTML from Manual Plan or Markdown from AI
+                    if (plan.planText.trim().startsWith("<")) {
+                        planContentText.text = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT)
+                    } else {
+                        val extensions = listOf(TablesExtension.create())
+                        val parser = Parser.builder().extensions(extensions).build()
+                        val renderer = HtmlRenderer.builder().extensions(extensions).build()
+                        val html = renderer.render(parser.parse(plan.planText)).replace("\n", "<br>")
+                        planContentText.text = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
+                    }
+                } catch (e: Exception) {
+                    // Fallback if parsing fails
+                    planContentText.text = plan.planText
                 }
 
                 val date = java.text.SimpleDateFormat("MMM dd, yyyy", java.util.Locale.getDefault())
@@ -115,6 +115,8 @@ class PlanDetailActivity : AppCompatActivity() {
                 }
             } else {
                 goalText.text = "Plan not found"
+                Toast.makeText(this@PlanDetailActivity, "Plan could not be loaded.", Toast.LENGTH_SHORT).show()
+                finish()
             }
         }
     }
