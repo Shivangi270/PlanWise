@@ -21,7 +21,7 @@ class PlanEditActivity : AppCompatActivity() {
     private lateinit var deadlineInput: EditText
     private lateinit var hoursInput: EditText
     private lateinit var topicsInput: EditText
-    private lateinit var roleInput: EditText   // hidden value holder, written by the toggle
+    private lateinit var roleInput: EditText
     private lateinit var planContentInput: EditText
     private lateinit var updateButton: Button
     private lateinit var regenerateButton: Button
@@ -42,12 +42,11 @@ class PlanEditActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_plan_edit)
 
-        // Initialize views
         goalInput = findViewById(R.id.edit_goal_input)
         deadlineInput = findViewById(R.id.edit_deadline_input)
         hoursInput = findViewById(R.id.edit_hours_input)
         topicsInput = findViewById(R.id.edit_topics_input)
-        roleInput = findViewById(R.id.edit_role_spinner)     // hidden holder
+        roleInput = findViewById(R.id.edit_role_spinner)
         planContentInput = findViewById(R.id.edit_plan_content)
         updateButton = findViewById(R.id.edit_update_button)
         regenerateButton = findViewById(R.id.edit_regenerate_button)
@@ -59,12 +58,10 @@ class PlanEditActivity : AppCompatActivity() {
         btnStudent = findViewById(R.id.edit_btn_student)
         btnProfessional = findViewById(R.id.edit_btn_professional)
 
-        // FIXED: Standard finish() for back button
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+        findViewById<ImageView>(R.id.btn_back)?.setOnClickListener {
             finish()
         }
 
-        // Wire the segmented control → hidden roleInput
         roleToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) {
                 roleInput.setText(
@@ -77,7 +74,6 @@ class PlanEditActivity : AppCompatActivity() {
             }
         }
 
-        // Get plan ID from intent
         planId = intent.getLongExtra("plan_id", -1)
         if (planId == -1L) {
             Toast.makeText(this, "Plan not found", Toast.LENGTH_SHORT).show()
@@ -85,10 +81,8 @@ class PlanEditActivity : AppCompatActivity() {
             return
         }
 
-        // Load plan data
         loadPlan()
 
-        // Button listeners
         updateButton.setOnClickListener { updatePlan() }
         regenerateButton.setOnClickListener { regeneratePlan() }
         cancelButton.setOnClickListener { finish() }
@@ -109,7 +103,6 @@ class PlanEditActivity : AppCompatActivity() {
                 topicsInput.setText(plan.topics)
                 planContentInput.setText(plan.planText)
 
-                // Set the hidden role value and check the matching segment
                 val normalizedRole = plan.role.lowercase()
                 roleInput.setText(normalizedRole)
                 when (normalizedRole) {
@@ -130,7 +123,6 @@ class PlanEditActivity : AppCompatActivity() {
             Toast.makeText(this, "Plan content cannot be empty", Toast.LENGTH_SHORT).show()
             return
         }
-
         val goal = goalInput.text.toString().trim()
         if (goal.isEmpty()) {
             Toast.makeText(this, "Goal cannot be empty", Toast.LENGTH_SHORT).show()
@@ -232,11 +224,7 @@ class PlanEditActivity : AppCompatActivity() {
     }
 
     private suspend fun callGeneratePlanAPI(
-        goal: String,
-        deadline: Int,
-        dailyHours: Int,
-        role: String,
-        topics: String
+        goal: String, deadline: Int, dailyHours: Int, role: String, topics: String
     ): String = withContext(Dispatchers.IO) {
         val url = URL("$BACKEND_URL/generate-plan")
         val connection = url.openConnection() as HttpURLConnection
@@ -254,12 +242,10 @@ class PlanEditActivity : AppCompatActivity() {
                 put("daily_hours", dailyHours)
                 put("role", role)
                 put("topics", topics)
-                put("plan_type", "Read & Practice (Both)") // default; edit screen doesn't expose plan type
+                put("plan_type", "Read & Practice (Both)")
             }
 
-            connection.outputStream.use { os ->
-                os.write(jsonBody.toString().toByteArray())
-            }
+            connection.outputStream.use { os -> os.write(jsonBody.toString().toByteArray()) }
 
             val responseCode = connection.responseCode
             if (responseCode !in 200..299) {
@@ -267,9 +253,7 @@ class PlanEditActivity : AppCompatActivity() {
                 throw Exception("Server error $responseCode: $error")
             }
 
-            // Read the full streamed response
-            val response = connection.inputStream.bufferedReader().use { it.readText() }
-            response.trim()
+            connection.inputStream.bufferedReader().use { it.readText() }.trim()
         } finally {
             connection.disconnect()
         }

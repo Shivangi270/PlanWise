@@ -41,7 +41,7 @@ class PlanDetailActivity : AppCompatActivity() {
         editButton = findViewById(R.id.detail_edit_button)
         completeButton = findViewById(R.id.detail_complete_button)
 
-        findViewById<ImageView>(R.id.btn_back).setOnClickListener {
+        findViewById<ImageView>(R.id.btn_back)?.setOnClickListener {
             finish()
         }
 
@@ -82,11 +82,18 @@ class PlanDetailActivity : AppCompatActivity() {
 
             if (plan != null) {
                 goalText.text = "🎯 ${plan.goal}"
-                detailsText.text = "📅 ${plan.deadline} days • ⏰ ${plan.dailyHours} hrs/day • 👤 ${plan.role.replaceFirstChar { it.uppercase() }}"
+
+                // FIX 1: Hide days/hours for manual plans (which are HTML)
+                val isManual = plan.planText.trim().startsWith("<")
+                if (isManual) {
+                    detailsText.visibility = android.view.View.GONE
+                } else {
+                    detailsText.visibility = android.view.View.VISIBLE
+                    detailsText.text = "📅 ${plan.deadline} days • ⏰ ${plan.dailyHours} hrs/day • 👤 ${plan.role.replaceFirstChar { it.uppercase() }}"
+                }
 
                 try {
-                    // SAFE PARSING: Check if it's HTML from Manual Plan or Markdown from AI
-                    if (plan.planText.trim().startsWith("<")) {
+                    if (isManual) {
                         planContentText.text = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT)
                     } else {
                         val extensions = listOf(TablesExtension.create())
@@ -96,7 +103,6 @@ class PlanDetailActivity : AppCompatActivity() {
                         planContentText.text = Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT)
                     }
                 } catch (e: Exception) {
-                    // Fallback if parsing fails
                     planContentText.text = plan.planText
                 }
 
