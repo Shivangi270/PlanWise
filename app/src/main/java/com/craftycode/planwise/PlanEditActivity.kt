@@ -103,7 +103,7 @@ class PlanEditActivity : AppCompatActivity() {
             existingPlan?.let { plan ->
                 goalInput.setText(plan.goal)
                 deadlineInput.setText(plan.deadline.toString())
-                hoursInput.setText(plan.hours)
+                hoursInput.setText(plan.dailyHours.toString())
                 topicsInput.setText(plan.topics)
                 
                 // Detect if it's a manual plan (HTML content)
