@@ -29,11 +29,9 @@ class PlanEditActivity : AppCompatActivity() {
     private lateinit var regenerateButton: Button
     private lateinit var cancelButton: Button
     private lateinit var loadingText: TextView
+    private lateinit var regenerateSection: LinearLayout
 
     private lateinit var roleToggleGroup: MaterialButtonToggleGroup
-    private lateinit var btnGeneral: Button
-    private lateinit var btnStudent: Button
-    private lateinit var btnProfessional: Button
 
     private var planId: Long = -1
     private var existingPlan: Plan? = null
@@ -55,13 +53,10 @@ class PlanEditActivity : AppCompatActivity() {
         regenerateButton = findViewById(R.id.edit_regenerate_button)
         cancelButton = findViewById(R.id.edit_cancel_button)
         loadingText = findViewById(R.id.edit_loading_text)
+        regenerateSection = findViewById(R.id.regenerate_section)
 
         roleToggleGroup = findViewById(R.id.edit_role_toggle_group)
-        btnGeneral = findViewById(R.id.edit_btn_general)
-        btnStudent = findViewById(R.id.edit_btn_student)
-        btnProfessional = findViewById(R.id.edit_btn_professional)
 
-        // Null-safe back button
         findViewById<ImageView?>(R.id.btn_back)?.setOnClickListener {
             finish()
         }
@@ -105,25 +100,19 @@ class PlanEditActivity : AppCompatActivity() {
                 deadlineInput.setText(plan.deadline.toString())
                 hoursInput.setText(plan.dailyHours.toString())
                 topicsInput.setText(plan.topics)
-                
-                // Detect if it's a manual plan (HTML content)
+
                 isManualPlan = plan.planText.trim().startsWith("<")
 
-                // FIX 1: Show readable text instead of HTML tags in the edit box
                 if (isManualPlan) {
-                    // Convert HTML to plain text for editing
                     val plainText = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT).toString()
                     planContentInput.setText(plainText)
-                    
-                    // FIX 2: Hide regenerate button for manual plans
-                    regenerateButton.visibility = android.view.View.GONE
+                    // Hide the entire "Regenerate with new inputs" section
+                    regenerateSection.visibility = android.view.View.GONE
                 } else {
-                    // AI-generated plan (markdown) - keep as is
                     planContentInput.setText(plan.planText)
-                    regenerateButton.visibility = android.view.View.VISIBLE
+                    regenerateSection.visibility = android.view.View.VISIBLE
                 }
 
-                // Set the hidden role value and check the matching segment
                 val normalizedRole = plan.role.lowercase()
                 roleInput.setText(normalizedRole)
                 when (normalizedRole) {
@@ -156,10 +145,8 @@ class PlanEditActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             try {
-                // If it's a manual plan, convert the edited plain text back to HTML
                 val finalPlanText = if (isManualPlan) {
-                    val spannable = SpannableStringBuilder(updatedContent)
-                    Html.toHtml(spannable, Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE)
+                    Html.toHtml(SpannableStringBuilder(updatedContent), Html.TO_HTML_PARAGRAPH_LINES_CONSECUTIVE)
                 } else {
                     updatedContent
                 }
@@ -202,7 +189,7 @@ class PlanEditActivity : AppCompatActivity() {
             Toast.makeText(this, "Cannot regenerate manual plans.", Toast.LENGTH_SHORT).show()
             return
         }
-        
+
         val goal = goalInput.text.toString().trim()
         val deadlineStr = deadlineInput.text.toString().trim()
         val hoursStr = hoursInput.text.toString().trim()
