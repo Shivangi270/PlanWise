@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="✏️ Edit Plan"
+                    android:text="Edit Plan"
                     android:textSize="20sp"
                     android:textColor="#FFFFFF"
                     android:textStyle="bold" />
@@ -61,7 +61,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="📝 Edit Plan Content"
+            android:text="Edit Plan Content"
             android:textSize="16sp"
             android:textColor="@color/text_primary"
             android:textStyle="bold"
@@ -69,7 +69,7 @@
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="240dp"
+            android:layout_height="260dp"
             android:layout_marginBottom="20dp"
             android:fillViewport="true">
 
@@ -82,7 +82,7 @@
                     android:id="@+id/edit_plan_content"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="200dp"
+                    android:minHeight="220dp"
                     android:minLines="8"
                     android:maxLines="50"
                     android:gravity="start|top"
@@ -161,7 +161,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="🎯 What's your goal?"
+                android:text="What's your goal?"
                 android:textSize="14sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
@@ -185,7 +185,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="⏰ How many days do you have?"
+                android:text="How many days do you have?"
                 android:textSize="14sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
@@ -209,7 +209,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📅 How many hours can you dedicate daily?"
+                android:text="How many hours can you dedicate daily?"
                 android:textSize="14sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
@@ -233,7 +233,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="📚 What topics do you want to cover?"
+                android:text="What topics do you want to cover?"
                 android:textSize="14sp"
                 android:textColor="@color/text_primary"
                 android:textStyle="bold"
@@ -273,49 +273,65 @@
             android:layout_marginBottom="12dp"
             android:layout_gravity="center" />
 
-        <!-- Action Buttons (Horizontal) -->
-        <LinearLayout
+        <!-- Button Container: Flexbox (auto-wrap, centered, fixed size) -->
+        <com.google.android.flexbox.FlexboxLayout
+            android:id="@+id/button_flexbox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="8dp">
+            android:layout_marginTop="8dp"
+            app:flexWrap="wrap"
+            app:justifyContent="center"
+            app:alignItems="center"
+            app:alignContent="center">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_regenerate_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:text="🔄 Regenerate"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="140dp"
+                android:layout_height="48dp"
+                android:layout_margin="4dp"
+                android:text="Regenerate"
                 android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeMaxTextSize="14sp"
                 app:cornerRadius="12dp"
-                android:padding="14dp"
                 android:backgroundTint="@color/secondary_teal" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_cancel_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="140dp"
+                android:layout_height="48dp"
+                android:layout_margin="4dp"
                 android:text="Cancel"
                 android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeMaxTextSize="14sp"
                 app:cornerRadius="12dp"
-                android:padding="14dp"
                 android:backgroundTint="@color/text_secondary" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit_update_button"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:text="💾 Update"
+                style="@style/Widget.Material3.Button"
+                android:layout_width="140dp"
+                android:layout_height="48dp"
+                android:layout_margin="4dp"
+                android:text="Update"
                 android:textSize="14sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="11sp"
+                app:autoSizeMaxTextSize="14sp"
                 app:cornerRadius="12dp"
-                android:padding="14dp"
                 android:backgroundTint="@color/primary_blue" />
-        </LinearLayout>
+        </com.google.android.flexbox.FlexboxLayout>
 
     </LinearLayout>
 </ScrollView>

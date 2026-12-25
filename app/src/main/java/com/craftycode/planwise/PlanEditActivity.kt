@@ -3,6 +3,7 @@ package com.craftycode.planwise
 import android.os.Bundle
 import android.text.Html
 import android.text.SpannableStringBuilder
+import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -30,6 +31,8 @@ class PlanEditActivity : AppCompatActivity() {
     private lateinit var cancelButton: Button
     private lateinit var loadingText: TextView
     private lateinit var regenerateSection: LinearLayout
+    private lateinit var buttonRowTop: LinearLayout
+    private lateinit var buttonRowBottom: LinearLayout
 
     private lateinit var roleToggleGroup: MaterialButtonToggleGroup
 
@@ -54,6 +57,8 @@ class PlanEditActivity : AppCompatActivity() {
         cancelButton = findViewById(R.id.edit_cancel_button)
         loadingText = findViewById(R.id.edit_loading_text)
         regenerateSection = findViewById(R.id.regenerate_section)
+        buttonRowTop = findViewById(R.id.button_row_top)
+        buttonRowBottom = findViewById(R.id.button_row_bottom)
 
         roleToggleGroup = findViewById(R.id.edit_role_toggle_group)
 
@@ -104,13 +109,19 @@ class PlanEditActivity : AppCompatActivity() {
                 isManualPlan = plan.planText.trim().startsWith("<")
 
                 if (isManualPlan) {
+                    // Convert HTML to readable text
                     val plainText = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT).toString()
                     planContentInput.setText(plainText)
-                    // Hide the entire "Regenerate with new inputs" section
-                    regenerateSection.visibility = android.view.View.GONE
+                    // Hide entire regenerate section (role + form inputs)
+                    regenerateSection.visibility = View.GONE
+                    // Hide Regenerate button — only Cancel + Update remain
+                    regenerateButton.visibility = View.GONE
+                    // Top row now only has Cancel; bottom row has Update.
+                    // Both are equal-height, equal-width, same size.
                 } else {
                     planContentInput.setText(plan.planText)
-                    regenerateSection.visibility = android.view.View.VISIBLE
+                    regenerateSection.visibility = View.VISIBLE
+                    regenerateButton.visibility = View.VISIBLE
                 }
 
                 val normalizedRole = plan.role.lowercase()
@@ -139,8 +150,8 @@ class PlanEditActivity : AppCompatActivity() {
             return
         }
 
-        loadingText.visibility = android.view.View.VISIBLE
-        loadingText.text = "💾 Updating plan..."
+        loadingText.visibility = View.VISIBLE
+        loadingText.text = "Saving plan..."
         updateButton.isEnabled = false
 
         lifecycleScope.launch {
@@ -169,16 +180,16 @@ class PlanEditActivity : AppCompatActivity() {
                 }
 
                 withContext(Dispatchers.Main) {
-                    loadingText.visibility = android.view.View.GONE
+                    loadingText.visibility = View.GONE
                     updateButton.isEnabled = true
-                    Toast.makeText(this@PlanEditActivity, "✅ Plan updated!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PlanEditActivity, "Plan updated!", Toast.LENGTH_SHORT).show()
                     finish()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    loadingText.visibility = android.view.View.GONE
+                    loadingText.visibility = View.GONE
                     updateButton.isEnabled = true
-                    Toast.makeText(this@PlanEditActivity, "❌ Failed to update: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PlanEditActivity, "Failed to update: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -201,8 +212,8 @@ class PlanEditActivity : AppCompatActivity() {
             return
         }
 
-        loadingText.visibility = android.view.View.VISIBLE
-        loadingText.text = "🔄 Regenerating plan..."
+        loadingText.visibility = View.VISIBLE
+        loadingText.text = "Regenerating plan..."
         regenerateButton.isEnabled = false
 
         lifecycleScope.launch {
@@ -230,15 +241,15 @@ class PlanEditActivity : AppCompatActivity() {
 
                 withContext(Dispatchers.Main) {
                     planContentInput.setText(newPlanText)
-                    loadingText.visibility = android.view.View.GONE
+                    loadingText.visibility = View.GONE
                     regenerateButton.isEnabled = true
-                    Toast.makeText(this@PlanEditActivity, "✅ Plan regenerated!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PlanEditActivity, "Plan regenerated!", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
-                    loadingText.visibility = android.view.View.GONE
+                    loadingText.visibility = View.GONE
                     regenerateButton.isEnabled = true
-                    Toast.makeText(this@PlanEditActivity, "❌ Failed to regenerate: ${e.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@PlanEditActivity, "Failed to regenerate: ${e.message}", Toast.LENGTH_SHORT).show()
                 }
             }
         }
