@@ -31,8 +31,6 @@ class PlanEditActivity : AppCompatActivity() {
     private lateinit var cancelButton: Button
     private lateinit var loadingText: TextView
     private lateinit var regenerateSection: LinearLayout
-    private lateinit var buttonRowTop: LinearLayout
-    private lateinit var buttonRowBottom: LinearLayout
 
     private lateinit var roleToggleGroup: MaterialButtonToggleGroup
 
@@ -57,8 +55,6 @@ class PlanEditActivity : AppCompatActivity() {
         cancelButton = findViewById(R.id.edit_cancel_button)
         loadingText = findViewById(R.id.edit_loading_text)
         regenerateSection = findViewById(R.id.regenerate_section)
-        buttonRowTop = findViewById(R.id.button_row_top)
-        buttonRowBottom = findViewById(R.id.button_row_bottom)
 
         roleToggleGroup = findViewById(R.id.edit_role_toggle_group)
 
@@ -109,15 +105,10 @@ class PlanEditActivity : AppCompatActivity() {
                 isManualPlan = plan.planText.trim().startsWith("<")
 
                 if (isManualPlan) {
-                    // Convert HTML to readable text
                     val plainText = Html.fromHtml(plan.planText, Html.FROM_HTML_MODE_COMPACT).toString()
                     planContentInput.setText(plainText)
-                    // Hide entire regenerate section (role + form inputs)
                     regenerateSection.visibility = View.GONE
-                    // Hide Regenerate button — only Cancel + Update remain
                     regenerateButton.visibility = View.GONE
-                    // Top row now only has Cancel; bottom row has Update.
-                    // Both are equal-height, equal-width, same size.
                 } else {
                     planContentInput.setText(plan.planText)
                     regenerateSection.visibility = View.VISIBLE
